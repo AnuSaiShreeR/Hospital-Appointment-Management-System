@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="box narrow">
+    <h1>Hospital Appointment System</h1>
+    <h2>Login</h2>
+    <p class="error" th:if="${param.error}">Invalid username or password.</p>
+    <p class="info" th:if="${param.logout}">You have been logged out.</p>
+    <p class="info" th:if="${param.registered}">Registration successful. Please log in.</p>
+    <form th:action="@{/login}" method="post">
+        <label>Username</label>
+        <input type="text" name="username" required>
+        <label>Password</label>
+        <input type="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <p><a th:href="@{/register}">New patient? Register here</a></p>
+</div>
+</body>
+</html>

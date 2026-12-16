@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="box narrow">
+    <h1>Hospital Appointment System</h1>
+    <h2>Patient Registration</h2>
+    <form th:action="@{/register}" th:object="${patient}" method="post">
+        <label>Username</label>
+        <input type="text" th:field="*{username}">
+        <span class="error" th:errors="*{username}"></span>
+
+        <label>Password</label>
+        <input type="password" th:field="*{password}">
+        <span class="error" th:errors="*{password}"></span>
+
+        <label>Full name</label>
+        <input type="text" th:field="*{name}">
+        <span class="error" th:errors="*{name}"></span>
+
+        <label>Age</label>
+        <input type="number" th:field="*{age}">
+        <span class="error" th:errors="*{age}"></span>
+
+        <label>Gender</label>
+        <select th:field="*{gender}">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Phone (10 digits)</label>
+        <input type="text" th:field="*{phone}">
+        <span class="error" th:errors="*{phone}"></span>
+
+        <button type="submit">Register</button>
+    </form>
+    <p><a th:href="@{/login}">Already registered? Log in</a></p>
+</div>
+</body>
+</html>
