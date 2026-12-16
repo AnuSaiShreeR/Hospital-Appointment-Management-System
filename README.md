@@ -1,301 +1,91 @@
 # Hospital Appointment Management System
 
-A RESTful backend application developed using **Spring Boot** to manage hospital appointments, doctors, patients, and medical specializations. The system provides appointment booking, scheduling, status tracking, and secure access based on user roles.
+A REST API built with Spring Boot and MySQL for managing doctors, patients, specializations and appointments. It supports appointment booking, scheduling against a date and time slot, and appointment status tracking, with separate functionality for three roles: Admin, Doctor and Patient.
 
-## Overview
+## Technologies
 
-The Hospital Appointment Management System simplifies the management of hospital appointments through a role-based application.
+The application uses Java 17 or higher, Spring Boot, Spring Web, Spring Data JPA with Hibernate, MySQL 8, Spring Security with JWT (jjwt), Bean Validation, Lombok, Maven, and springdoc-openapi for Swagger documentation.
 
-It supports three types of users:
+## Architecture
 
-- **Admin:** Manages doctors and specializations and has access to all appointments.
-- **Doctor:** Views assigned appointments and updates their appointment status.
-- **Patient:** Registers, views doctors, books appointments, manages their profile, and tracks appointment history.
+The code follows a layered structure. Controllers receive requests and return responses, services hold the business rules, and repositories are Spring Data JPA interfaces that talk to MySQL. DTO classes carry request and response data so entities are never exposed directly, and a global exception handler turns errors into clean JSON responses.
 
-The application follows a layered architecture and uses MySQL for persistent data storage.
-
-## Features
-
-### 1. User Authentication and Authorization
-- User registration and login.
-- JWT-based authentication.
-- Secure password storage using BCrypt.
-- Logout functionality using JWT token blacklisting.
-- Role-based access control for Admin, Doctor, and Patient.
-
-### 2. Doctor Management
-- Create, retrieve, update, and delete doctor records.
-- Associate doctors with medical specializations.
-- View doctors based on specialization.
-
-### 3. Patient Management
-- Patient registration.
-- View and update patient profile.
-- Secure access to individual patient information.
-
-### 4. Appointment Management
-- Book appointments with available doctors.
-- Schedule appointments using date and time slots.
-- Prevent duplicate bookings for the same doctor and time slot.
-- View appointment history.
-- Track appointment status:
-  - PENDING
-  - CONFIRMED
-  - COMPLETED
-  - CANCELLED
-- Validate appointment status transitions.
-- Allow patients to cancel their own appointments.
-
-### 5. Specialization Management
-- Create, retrieve, update, and delete medical specializations.
-- Associate multiple doctors with a specialization.
-
-### 6. Validation and Exception Handling
-- Request validation using Jakarta Bean Validation.
-- Custom exception handling.
-- Appropriate HTTP response codes and error messages.
-- Validation of appointment dates and phone numbers.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Java 17 | Programming language |
-| Spring Boot | Backend application framework |
-| Spring Web | REST API development |
-| Spring Data JPA | Database operations |
-| Hibernate | ORM |
-| MySQL | Relational database |
-| Spring Security | Authentication and authorization |
-| JWT | Token-based authentication |
-| BCrypt | Password hashing |
-| Maven | Dependency management |
-| Lombok | Reducing boilerplate code |
-| Postman | API testing |
-| IntelliJ IDEA | Development environment |
-
-## Project Architecture
-
-The application follows a layered architecture to maintain separation of concerns.
-
-```text
-src/main/java/com/hospital/appointment/
-│
-├── config/
-│   ├── SecurityConfig
-│   └── DataInitializer
-│
-├── controller/
-│   ├── AuthController
-│   ├── DoctorController
-│   ├── PatientController
-│   ├── SpecializationController
-│   ├── DoctorPortalController
-│   └── AdminAppointmentController
-│
-├── service/
-│   ├── AuthService
-│   ├── DoctorService
-│   ├── PatientService
-│   ├── SpecializationService
-│   └── AppointmentService
-│
-├── repository/
-│
-├── entity/
-│
-├── dto/
-│
-├── exception/
-│
-└── security/
-    ├── JwtUtil
-    ├── JwtAuthFilter
-    └── CustomUserDetailsService
+```
+com.hospital.appointment
+    controller    REST endpoints for each role
+    service       business logic and ownership checks
+    repository    Spring Data JPA interfaces
+    entity        JPA entities and enums
+    dto           request and response objects with validation rules
+    exception     custom exceptions and the global handler
+    security      JWT utility, authentication filter, user details service
+    config        security configuration, OpenAPI configuration, admin seeding
 ```
 
-*Note: This represents the logical package structure. Individual class names should be checked against the actual project.*
+## Database design
 
-## Database Design
+There are six tables. The users table stores the username, a BCrypt-hashed password and a role. Each doctor and each patient has a one-to-one link to a user account. A doctor belongs to one specialization, so one specialization has many doctors. An appointment links one patient and one doctor through many-to-one relationships and stores the date, time, reason and status. The status is one of PENDING, CONFIRMED, COMPLETED or CANCELLED. A sixth table, blacklisted_token, stores tokens that were logged out so they can no longer be used. Hibernate creates all tables automatically from the entity classes.
 
-The application uses MySQL with JPA entity relationships.
+## Setup
 
-| Entity | Description |
-|---|---|
-| User | Stores login credentials and user roles |
-| Doctor | Stores doctor information |
-| Patient | Stores patient information |
-| Specialization | Stores medical specializations |
-| Appointment | Stores appointment details and status |
-| BlacklistedToken | Stores invalidated JWT tokens for logout |
-
-### Entity Relationships
-
-- User – Doctor: One-to-One
-- User – Patient: One-to-One
-- Specialization – Doctor: One-to-Many
-- Patient – Appointment: One-to-Many
-- Doctor – Appointment: One-to-Many
-
-## REST API Endpoints
-
-Base URL: `http://localhost:8081`
-
-### Authentication
-
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| POST | `/api/auth/register` | Register a patient | Public |
-| POST | `/api/auth/login` | Authenticate a user | Public |
-| POST | `/api/auth/logout` | Logout and invalidate token | Authenticated |
-
-### Admin APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/admin/specializations` | Create specialization |
-| GET | `/api/admin/specializations` | View all specializations |
-| GET | `/api/admin/specializations/{id}` | View specialization |
-| PUT | `/api/admin/specializations/{id}` | Update specialization |
-| DELETE | `/api/admin/specializations/{id}` | Delete specialization |
-| POST | `/api/admin/doctors` | Add doctor |
-| GET | `/api/admin/doctors` | View all doctors |
-| GET | `/api/admin/doctors/{id}` | View doctor |
-| PUT | `/api/admin/doctors/{id}` | Update doctor |
-| DELETE | `/api/admin/doctors/{id}` | Delete doctor |
-| GET | `/api/admin/appointments` | View all appointments |
-
-### Patient APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/patient/profile` | View profile |
-| PUT | `/api/patient/profile` | Update profile |
-| GET | `/api/patient/specializations` | Browse specializations |
-| GET | `/api/patient/doctors` | Browse doctors |
-| POST | `/api/patient/appointments` | Book appointment |
-| GET | `/api/patient/appointments` | View own appointments |
-| PATCH | `/api/patient/appointments/{id}/cancel` | Cancel own appointment |
-
-### Doctor APIs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/doctor/appointments` | View assigned appointments |
-| PATCH | `/api/doctor/appointments/{id}/status` | Update appointment status |
-
-Protected endpoints require a valid JWT access token in the Authorization header:
-
-```http
-Authorization: Bearer <your-token>
-```
-
-## Getting Started
-
-### Prerequisites
-
-Install the following:
-
-- JDK 17 or later
-- MySQL Server
-- IntelliJ IDEA
-- Maven (or use the included Maven Wrapper)
-
-### 1. Clone the Repository
-
-```bash
-git clone <your-repository-url>
-cd <your-project-folder>
-```
-
-### 2. Create the MySQL Database
-
-Open MySQL Workbench or MySQL command line and execute:
+Install Java 17 or higher and MySQL 8, then create an empty database:
 
 ```sql
 CREATE DATABASE hospital_db;
 ```
 
-### 3. Configure Database Credentials
+Database credentials are read from the environment variables DB_USERNAME and DB_PASSWORD, which default to root and root. Set them in your run configuration if your MySQL credentials are different, or edit `src/main/resources/application.properties` directly. The server runs on port 8081.
 
-Open:
+Start the application from the IDE by running the main class, or from the command line:
 
-`src/main/resources/application.properties`
-
-Configure the following properties:
-
-```properties
-spring.application.name=appointment-system
-server.port=8081
-
-spring.datasource.url=jdbc:mysql://localhost:3306/hospital_db
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD}
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+```
+mvn spring-boot:run
 ```
 
-Set `DB_USERNAME` and `DB_PASSWORD` as environment variables in IntelliJ IDEA under:
+On first startup an admin account is created automatically with the username `admin` and the password `admin123`. Change this password in `DataInitializer` before any real use.
 
-**Run → Edit Configurations → Environment Variables**
+Interactive API documentation is available at `http://localhost:8081/swagger-ui/index.html`.
 
-### 4. Run the Application
+## Authentication
 
-Using IntelliJ IDEA, open the main Spring Boot application class and click Run.
+Send a POST request to `/api/auth/login` with a username and password to receive a JWT. For every protected endpoint, send it in the header `Authorization: Bearer <token>`. Tokens expire after one hour. Calling `/api/auth/logout` with a token adds it to the blacklist, after which it is rejected. New patients can register themselves through `/api/auth/register`, while doctor accounts can only be created by an admin.
 
-Alternatively, use the Maven Wrapper:
+## Roles
 
-Windows:
+An Admin manages specializations and doctors and can view every appointment. A Doctor can see only their own appointments and can confirm, complete or cancel them. A Patient can update their own profile, browse specializations and doctors, book appointments, view their own appointment history and cancel their own appointments. Access is enforced both in the security configuration by URL prefix and in the service layer through ownership checks, so a doctor or patient can never act on another person's appointment.
 
-```bash
-mvnw.cmd spring-boot:run
-```
+## Endpoints
 
-Linux/macOS:
+| Method | URL | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | /api/auth/register | Public | Register a new patient |
+| POST | /api/auth/login | Public | Log in and receive a JWT |
+| POST | /api/auth/logout | Logged in | Invalidate the current token |
+| POST | /api/admin/specializations | Admin | Create a specialization |
+| GET | /api/admin/specializations | Admin | List specializations |
+| GET | /api/admin/specializations/{id} | Admin | Get one specialization |
+| PUT | /api/admin/specializations/{id} | Admin | Update a specialization |
+| DELETE | /api/admin/specializations/{id} | Admin | Delete a specialization with no doctors |
+| POST | /api/admin/doctors | Admin | Create a doctor and their login account |
+| GET | /api/admin/doctors | Admin | List doctors (paginated) |
+| GET | /api/admin/doctors/{id} | Admin | Get one doctor |
+| PUT | /api/admin/doctors/{id} | Admin | Update a doctor |
+| DELETE | /api/admin/doctors/{id} | Admin | Delete a doctor and their account |
+| GET | /api/admin/appointments | Admin | List all appointments (paginated) |
+| GET | /api/doctor/appointments | Doctor | List the doctor's own appointments (paginated) |
+| PATCH | /api/doctor/appointments/{id}/status | Doctor | Confirm, complete or cancel an own appointment |
+| GET | /api/patient/profile | Patient | View own profile |
+| PUT | /api/patient/profile | Patient | Update own profile |
+| GET | /api/patient/specializations | Patient | List specializations |
+| GET | /api/patient/doctors | Patient | List doctors, optionally filtered by specializationId (paginated) |
+| POST | /api/patient/appointments | Patient | Book an appointment |
+| GET | /api/patient/appointments | Patient | List own appointments (paginated) |
+| PATCH | /api/patient/appointments/{id}/cancel | Patient | Cancel own appointment |
 
-```bash
-./mvnw spring-boot:run
-```
+## Business rules
 
-The application will start at:
+A new appointment always starts as PENDING. A doctor cannot be booked twice at the same date and time unless the earlier appointment was cancelled. Appointment dates must be in the future. Status changes follow fixed rules: PENDING can become CONFIRMED or CANCELLED, CONFIRMED can become COMPLETED or CANCELLED, and COMPLETED and CANCELLED are final. A specialization that still has doctors cannot be deleted.
 
-`http://localhost:8081`
+## Validation and error handling
 
-### 5. Test the APIs
-
-Use Postman to test the REST endpoints.
-
-For protected endpoints:
-
-1. Log in using the appropriate credentials.
-2. Copy the JWT token from the login response.
-3. Select the Authorization tab in Postman.
-4. Choose Bearer Token.
-5. Paste the token and send the request.
-
-## Security
-
-The application implements:
-
-- BCrypt password hashing.
-- JWT-based stateless authentication.
-- Role-based endpoint authorization.
-- Ownership checks for patient and doctor appointments.
-- Token blacklisting during logout.
-- Unauthorized access handling (HTTP 401).
-- Forbidden access handling (HTTP 403).
-
-## Future Enhancements
-
-- Swagger/OpenAPI API documentation.
-- Pagination and sorting for listing endpoints.
-- Automated cleanup of expired blacklisted tokens.
-- Doctor availability and working-hour management.
-- Appointment reminders and notifications.
-
-## Author
-
-Developed as an academic project using Java, Spring Boot, and MySQL.
+Request bodies are validated with Bean Validation, covering required fields, a minimum password length, a ten-digit phone number, valid age ranges and future appointment dates. Errors are returned as JSON with a timestamp, status, error name and message. The main status codes are 400 for invalid input or an illegal status change, 401 for a missing or invalid token, 403 for insufficient permission, 404 for a missing resource, and 409 for a duplicate username, a duplicate specialization or an already booked slot.
