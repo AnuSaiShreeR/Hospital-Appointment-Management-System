@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Doctor Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="box">
+    <div class="topbar">
+        <h1>Doctor Dashboard (<span th:text="${username}">doctor</span>)</h1>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="secondary">Logout</button>
+        </form>
+    </div>
+
+    <p class="info" th:if="${success}" th:text="${success}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <h2>My Appointments</h2>
+    <p th:if="${#lists.isEmpty(appointments)}">You have no appointments yet.</p>
+    <table th:unless="${#lists.isEmpty(appointments)}">
+        <thead>
+        <tr>
+            <th>Patient</th><th>Date</th><th>Time</th>
+            <th>Reason</th><th>Status</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${appointments}">
+            <td th:text="${a.patientName}"></td>
+            <td th:text="${a.appointmentDate}"></td>
+            <td th:text="${a.appointmentTime}"></td>
+            <td th:text="${a.reason}"></td>
+            <td th:text="${a.status}"></td>
+            <td>
+                <form th:if="${a.status.name() == 'PENDING'}"
+                      th:action="@{/doctor/appointments/{id}/status(id=${a.id})}" method="post">
+                    <input type="hidden" name="status" value="CONFIRMED">
+                    <button type="submit">Confirm</button>
+                </form>
+                <form th:if="${a.status.name() == 'CONFIRMED'}"
+                      th:action="@{/doctor/appointments/{id}/status(id=${a.id})}" method="post">
+                    <input type="hidden" name="status" value="COMPLETED">
+                    <button type="submit">Complete</button>
+                </form>
+                <form th:if="${a.status.name() == 'PENDING' or a.status.name() == 'CONFIRMED'}"
+                      th:action="@{/doctor/appointments/{id}/status(id=${a.id})}" method="post">
+                    <input type="hidden" name="status" value="CANCELLED">
+                    <button type="submit" class="secondary">Cancel</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="box">
+    <div class="topbar">
+        <h1>Admin Dashboard</h1>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="secondary">Logout</button>
+        </form>
+    </div>
+
+    <p class="info" th:if="${success}" th:text="${success}"></p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+
+    <h2>Add Specialization</h2>
+    <form th:action="@{/admin/specializations}" th:object="${specForm}" method="post">
+        <label>Name</label>
+        <input type="text" th:field="*{name}">
+        <span class="error" th:errors="*{name}"></span>
+        <button type="submit">Add Specialization</button>
+    </form>
+    <p>Existing:
+        <span th:if="${#lists.isEmpty(specializations)}">none yet</span>
+        <span th:each="s, stat : ${specializations}"
+              th:text="${s.name + (stat.last ? '' : ', ')}"></span>
+    </p>
+
+    <h2>Add Doctor</h2>
+    <form th:action="@{/admin/doctors}" th:object="${doctorForm}" method="post">
+        <label>Username</label>
+        <input type="text" th:field="*{username}">
+        <span class="error" th:errors="*{username}"></span>
+
+        <label>Password</label>
+        <input type="password" th:field="*{password}">
+        <span class="error" th:errors="*{password}"></span>
+
+        <label>Full name</label>
+        <input type="text" th:field="*{name}">
+        <span class="error" th:errors="*{name}"></span>
+
+        <label>Phone (10 digits)</label>
+        <input type="text" th:field="*{phone}">
+        <span class="error" th:errors="*{phone}"></span>
+
+        <label>Experience (years)</label>
+        <input type="number" th:field="*{experienceYears}">
+        <span class="error" th:errors="*{experienceYears}"></span>
+
+        <label>Specialization</label>
+        <select th:field="*{specializationId}">
+            <option value="">Select a specialization</option>
+            <option th:each="s : ${specializations}" th:value="${s.id}" th:text="${s.name}"></option>
+        </select>
+        <span class="error" th:errors="*{specializationId}"></span>
+
+        <button type="submit">Add Doctor</button>
+    </form>
+
+    <h2>Doctors</h2>
+    <p th:if="${#lists.isEmpty(doctors)}">No doctors yet.</p>
+    <table th:unless="${#lists.isEmpty(doctors)}">
+        <thead>
+        <tr><th>Name</th><th>Specialization</th><th>Phone</th><th>Experience (years)</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${doctors}">
+            <td th:text="${d.name}"></td>
+            <td th:text="${d.specialization}"></td>
+            <td th:text="${d.phone}"></td>
+            <td th:text="${d.experienceYears}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>All Appointments</h2>
+    <p th:if="${#lists.isEmpty(appointments)}">No appointments yet.</p>
+    <table th:unless="${#lists.isEmpty(appointments)}">
+        <thead>
+        <tr>
+            <th>Patient</th><th>Doctor</th><th>Specialization</th>
+            <th>Date</th><th>Time</th><th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${appointments}">
+            <td th:text="${a.patientName}"></td>
+            <td th:text="${a.doctorName}"></td>
+            <td th:text="${a.specialization}"></td>
+            <td th:text="${a.appointmentDate}"></td>
+            <td th:text="${a.appointmentTime}"></td>
+            <td th:text="${a.status}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
